@@ -16,10 +16,15 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m rag_approval ask --session-id example
 ```
 
-`ask` returns JSON containing `pending_approval`, the frozen answer, citations, `invocation_id`, and `confirmation_id`, then exits. Inspect it before deciding:
+`ask` returns JSON containing `pending_approval`, the frozen answer, citations, `invocation_id`, and `confirmation_id`, then exits. First inspect the pending answer.
 
 ```powershell
 .\.venv\Scripts\python.exe -m rag_approval status --session-id example
+```
+
+To exercise approval and retry behavior in the simulated outbox, approve twice.
+
+```powershell
 .\.venv\Scripts\python.exe -m rag_approval decide --session-id example --approve
 .\.venv\Scripts\python.exe -m rag_approval decide --session-id example --approve
 ```
@@ -36,20 +41,7 @@ On macOS/Linux use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
 
 ## Data flow
 
-```mermaid
-flowchart TD
-    Q[Customer question] --> A[ADK LlmAgent]
-    K[Five Markdown policy files] --> R[retrieve_passages: TF-IDF top 4]
-    A --> R
-    R --> E[Frozen evidence in ADK SQLite session]
-    E --> D[Extractive answer with citations]
-    D --> V[submit_for_publication: validate evidence]
-    V --> P[ADK confirmation: pause and exit]
-    P --> H[Fresh process: human approve or reject]
-    H --> I[Resume same invocation and confirmation IDs]
-    I --> T[SQLite transaction: decision plus simulated outbox]
-    T --> F[ADK completion event]
-```
+![Resumable RAG Approval · Architecture and data flow](docs/architecture.svg)
 
 There are exactly two agent tools: `retrieve_passages` and `submit_for_publication`. `TfidfVectorizer` ranks Markdown paragraphs by cosine similarity, returning at most four passages with deterministic ID tie breaking. Passage IDs include a content hash. Retrieval results are stored in the ADK session before submission. Resuming uses the original invocation and the `adk_request_confirmation` function-call ID, not a new natural-language prompt. Changes to the source Markdown files cannot change the saved answer or evidence being approved.
 

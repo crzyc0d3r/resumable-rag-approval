@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="568" height="1368" viewBox="0 0 568 1368" role="img" aria-labelledby="title description">
+  <title id="title">Resumable RAG Approval · Architecture and data flow</title>
+  <desc id="description">Customer question → ADK LlmAgent. Five Markdown policy files → retrieve_passages: TF-IDF top 4. ADK LlmAgent → retrieve_passages: TF-IDF top 4. retrieve_passages: TF-IDF top 4 → Frozen evidence in ADK SQLite session. Frozen evidence in ADK SQLite session → Extractive answer with citations. Extractive answer with citations → submit_for_publication: validate evidence. submit_for_publication: validate evidence → ADK confirmation: pause and exit. ADK confirmation: pause and exit → Fresh process: human approve or reject. Fresh process: human approve or reject → Resume same invocation and confirmation IDs. Resume same invocation and confirmation IDs → SQLite transaction: decision plus simulated outbox. SQLite transaction: decision plus simulated outbox → ADK completion event.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-join" class="glyph"><circle cx="10" cy="8" r="5"/><circle cx="24" cy="40" r="5"/><circle cx="38" cy="8" r="5"/><path d="M10 13c0 12 14 7 14 22m14-22c0 12-14 7-14 22"/></g>
+    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+  </defs>
+  <rect x="1" y="1" width="566" height="1366" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M120.5,68.25 C120.5,78.97 120.5,91.08 120.5,102.62" class="edge-bg"/><path d="M120.5,68.25 C120.5,78.97 120.5,91.08 120.5,102.62" class="edge"/><polygon class="arrow" points="124.1,102.56 120.5,112.86 116.89,102.56"/></g>
+    <g class="gray"><path d="M341.41,189.31 C329.22,200.39 315.71,212.66 302.94,224.25" class="edge-bg"/><path d="M341.41,189.31 C329.22,200.39 315.71,212.66 302.94,224.25" class="edge"/><polygon class="arrow" points="305.4,226.89 295.36,231.15 300.56,221.55"/></g>
+    <g class="gray"><path d="M157.34,185.45 C170.61,197.51 185.85,211.34 200.14,224.33" class="edge-bg"/><path d="M157.34,185.45 C170.61,197.51 185.85,211.34 200.14,224.33" class="edge"/><polygon class="arrow" points="202.22,221.35 207.42,230.94 197.37,226.69"/></g>
+    <g class="gray"><path d="M251.5,310.31 C251.5,319.95 251.5,330.49 251.5,340.7" class="edge-bg"/><path d="M251.5,310.31 C251.5,319.95 251.5,330.49 251.5,340.7" class="edge"/><polygon class="arrow" points="255.1,340.56 251.5,350.86 247.89,340.56"/></g>
+    <g class="gray"><path d="M251.5,431.32 C251.5,440.95 251.5,451.49 251.5,461.71" class="edge-bg"/><path d="M251.5,431.32 C251.5,440.95 251.5,451.49 251.5,461.71" class="edge"/><polygon class="arrow" points="255.1,461.56 251.5,471.86 247.89,461.56"/></g>
+    <g class="gray"><path d="M251.5,552.32 C251.5,561.96 251.5,572.5 251.5,582.71" class="edge-bg"/><path d="M251.5,552.32 C251.5,561.96 251.5,572.5 251.5,582.71" class="edge"/><polygon class="arrow" points="255.1,582.57 251.5,592.87 247.89,582.57"/></g>
+    <g class="gray"><path d="M251.5,673.32 C251.5,682.96 251.5,693.5 251.5,703.71" class="edge-bg"/><path d="M251.5,673.32 C251.5,682.96 251.5,693.5 251.5,703.71" class="edge"/><polygon class="arrow" points="255.1,703.57 251.5,713.87 247.89,703.57"/></g>
+    <g class="gray"><path d="M251.5,794.33 C251.5,803.96 251.5,814.5 251.5,824.72" class="edge-bg"/><path d="M251.5,794.33 C251.5,803.96 251.5,814.5 251.5,824.72" class="edge"/><polygon class="arrow" points="255.1,824.57 251.5,834.87 247.89,824.57"/></g>
+    <g class="gray"><path d="M251.5,915.4 C251.5,924.93 251.5,935.43 251.5,945.84" class="edge-bg"/><path d="M251.5,915.4 C251.5,924.93 251.5,935.43 251.5,945.84" class="edge"/><polygon class="arrow" points="255.1,945.66 251.5,955.96 247.89,945.66"/></g>
+    <g class="gray"><path d="M251.5,1059.37 C251.5,1069.08 251.5,1079.4 251.5,1089.5" class="edge-bg"/><path d="M251.5,1059.37 C251.5,1069.08 251.5,1079.4 251.5,1089.5" class="edge"/><polygon class="arrow" points="255.1,1089.31 251.5,1099.61 247.89,1089.31"/></g>
+    <g class="gray"><path d="M251.5,1203.41 C251.5,1213.41 251.5,1223.91 251.5,1233.84" class="edge-bg"/><path d="M251.5,1203.41 C251.5,1213.41 251.5,1223.91 251.5,1233.84" class="edge"/><polygon class="arrow" points="255.1,1233.63 251.5,1243.93 247.89,1233.63"/></g>
+    <g class="ink"><rect class="node" x="0" y="0" width="241" height="68" rx="14"/><circle class="well" cx="31" cy="34" r="20"/><use xlink:href="#i-doc" transform="translate(17.8,20.8) scale(.55)"/><text x="141.5" y="40" class="main">Customer question</text></g>
+    <g class="violet"><rect class="node" x="18.5" y="117" width="204" height="68" rx="14"/><circle class="well" cx="49.5" cy="151" r="20"/><use xlink:href="#i-chip" transform="translate(36.3,137.8) scale(.55)"/><text x="141.5" y="157" class="main">ADK LlmAgent</text></g>
+    <g class="ink"><rect class="node" x="249.5" y="113" width="266" height="76" rx="14"/><circle class="well" cx="280.5" cy="151" r="20"/><use xlink:href="#i-shield" transform="translate(267.3,137.8) scale(.55)"/><text x="403.5" y="145.5" class="main">Five Markdown policy</text><text x="403.5" y="168.5" class="main">files</text></g>
+    <g class="blue"><rect class="node" x="135" y="234" width="233" height="76" rx="14"/><circle class="well" cx="166" cy="272" r="20"/><use xlink:href="#i-search" transform="translate(152.8,258.8) scale(.55)"/><text x="272.5" y="266.5" class="main">retrieve_passages:</text><text x="272.5" y="289.5" class="main">TF-IDF top 4</text></g>
+    <g class="green"><rect class="node" x="110.5" y="354.99" width="282" height="76" rx="14"/><circle class="well" cx="141.5" cy="392.99" r="20"/><use xlink:href="#i-db" transform="translate(128.3,379.79) scale(.55)"/><text x="272.5" y="387.49" class="main">Frozen evidence in ADK</text><text x="272.5" y="410.49" class="main">SQLite session</text></g>
+    <g class="green"><rect class="node" x="116.5" y="475.99" width="270" height="76" rx="14"/><circle class="well" cx="147.5" cy="513.99" r="20"/><use xlink:href="#i-check" transform="translate(134.3,500.79) scale(.55)"/><text x="272.5" y="508.49" class="main">Extractive answer with</text><text x="272.5" y="531.49" class="main">citations</text></g>
+    <g class="violet"><rect class="node" x="111.5" y="597" width="280" height="76" rx="14"/><circle class="well" cx="142.5" cy="635" r="20"/><use xlink:href="#i-shield" transform="translate(129.3,621.8) scale(.55)"/><text x="272.5" y="629.5" class="main">submit_for_publication:</text><text x="272.5" y="652.5" class="main">validate evidence</text></g>
+    <g class="blue"><rect class="node" x="133.5" y="718" width="236" height="76" rx="14"/><circle class="well" cx="164.5" cy="756" r="20"/><use xlink:href="#i-stack" transform="translate(151.3,742.8) scale(.55)"/><text x="272.5" y="750.5" class="main">ADK confirmation:</text><text x="272.5" y="773.5" class="main">pause and exit</text></g>
+    <g class="violet"><rect class="node" x="119.5" y="839" width="264" height="76" rx="14"/><circle class="well" cx="150.5" cy="877" r="20"/><use xlink:href="#i-shield" transform="translate(137.3,863.8) scale(.55)"/><text x="272.5" y="871.5" class="main">Fresh process: human</text><text x="272.5" y="894.5" class="main">approve or reject</text></g>
+    <g class="green"><rect class="node" x="141" y="960" width="221" height="99" rx="14"/><circle class="well" cx="172" cy="1009.5" r="20"/><use xlink:href="#i-join" transform="translate(158.8,996.3) scale(.55)"/><text x="272.5" y="992.5" class="main">Resume same</text><text x="272.5" y="1015.5" class="main">invocation and</text><text x="272.5" y="1038.5" class="main">confirmation IDs</text></g>
+    <g class="green"><rect class="node" x="112" y="1104" width="279" height="99" rx="14"/><circle class="well" cx="143" cy="1153.5" r="20"/><use xlink:href="#i-db" transform="translate(129.8,1140.3) scale(.55)"/><text x="272.5" y="1136.5" class="main">SQLite transaction:</text><text x="272.5" y="1159.5" class="main">decision plus simulated</text><text x="272.5" y="1182.5" class="main">outbox</text></g>
+    <g class="ink"><rect class="node" x="115.5" y="1248" width="272" height="68" rx="14"/><circle class="well" cx="146.5" cy="1282" r="20"/><use xlink:href="#i-check" transform="translate(133.3,1268.8) scale(.55)"/><text x="272.5" y="1288" class="main">ADK completion event</text></g>
+  </g>
+</svg>
